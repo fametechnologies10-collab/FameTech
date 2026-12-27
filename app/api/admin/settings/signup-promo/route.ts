@@ -32,7 +32,9 @@ export async function PATCH(request: NextRequest) {
 
         const { error: upsertError } = await (supabase as any)
             .from('admin_settings')
-            .upsert({ key: 'signup_promo_role', value: promoRole }, { onConflict: 'key' })
+            // admin_settings.value is NOT NULL — store '' for "promo off".
+            // Every reader only treats 'dealer'/'agent' as active.
+            .upsert({ key: 'signup_promo_role', value: promoRole ?? '' }, { onConflict: 'key' })
 
         if (upsertError) throw new Error(upsertError.message)
 
