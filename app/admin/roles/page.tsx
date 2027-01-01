@@ -51,7 +51,7 @@ import { toast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 
 type RoleFilter = 'all' | 'agent' | 'dealer'
-type StatusFilter = 'all' | 'active' | 'expiring' | 'expired'
+type StatusFilter = 'all' | 'active' | 'expiring' | 'expired' | 'lifetime'
 type AgentDuration = '3d' | '14d' | '30d' | 'permanent'
 
 const DURATION_LABELS: Record<AgentDuration, string> = {
@@ -395,6 +395,7 @@ export default function RoleManagementPage() {
             totalAgents: agents.length,
             activeAgents: agentActive.length,
             agentExpiring: agentExpiring.length,
+            lifetimeAgents: agents.filter(a => getUserStatus(a) === 'permanent').length,
             totalDealers: dealers.length,
             activeDealers: dealerActive.length,
             dealerExpiring: dealerExpiring.length,
@@ -422,6 +423,7 @@ export default function RoleManagementPage() {
                 if (statusFilter === 'active') return s === 'active' || s === 'permanent'
                 if (statusFilter === 'expiring') return s === 'expiring'
                 if (statusFilter === 'expired') return s === 'expired'
+                if (statusFilter === 'lifetime') return u.role === 'agent' && s === 'permanent'
                 return true
             })
         }
@@ -817,6 +819,7 @@ export default function RoleManagementPage() {
                                     ['active', 'Active', 'bg-emerald-600 text-white'],
                                     ['expiring', 'Expiring', 'bg-amber-500 text-white'],
                                     ['expired', 'Expired', 'bg-red-600 text-white'],
+                                    ['lifetime', `Lifetime (${stats.lifetimeAgents})`, 'bg-indigo-600 text-white'],
                                 ] as const).map(([val, label, activeClass]) => (
                                     <button
                                         key={val}
